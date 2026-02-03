@@ -2,12 +2,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine, Base
-from app.routers import examples
+from app import models  # noqa: F401 - Import models to register them with Base
+from app.routers import examples, auth, projects, schedules
 
 # 데이터베이스 테이블 생성
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Module 5 API", version="1.0.0")
+app = FastAPI(
+    title="Module 5 API",
+    version="1.0.0",
+    redirect_slashes=False  # 307 리다이렉트로 인한 Authorization 헤더 손실 방지
+)
 
 # CORS 설정
 app.add_middleware(
@@ -20,6 +25,9 @@ app.add_middleware(
 
 # 라우터 등록
 app.include_router(examples.router)
+app.include_router(auth.router)
+app.include_router(projects.router)
+app.include_router(schedules.router)
 
 
 @app.get("/api/health")
